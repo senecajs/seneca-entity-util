@@ -457,6 +457,21 @@ lab.test('derive', async () => {
   })
 })
 
+lab.test('derive-no-match', async () => {
+  var si = seneca_instance(null, { derive: { active: true } })
+
+  // without a match the derive applies to every entity
+  await si.post('sys:entity,derive:add', {
+    spec: { fields: { c: { build: (ent) => ent.a + '~' + ent.b } } },
+  })
+
+  let foo = await si.entity('core/foo', { id$: 'f03', a: 1, b: 'b' }).save$()
+  expect(foo.data$(false)).equal({ a: 1, b: 'b', c: '1~b', id: 'f03' })
+
+  let bar = await si.entity('core/bar', { id$: 'b03', a: 2, b: 'c' }).save$()
+  expect(bar.data$(false)).equal({ a: 2, b: 'c', c: '2~c', id: 'b03' })
+})
+
 function seneca_instance(config, plugin_options) {
   return (
     Seneca(config, { legacy: false })
