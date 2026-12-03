@@ -99,7 +99,10 @@ function entity_util(options: any) {
 
 
   async function derive_add(msg: any) {
-    let match = this.util.Jsonic(msg.match)
+    // Without a match the derive applies to every entity. The router of
+    // Seneca 4 (patrun 8) takes only a map as a pattern, so the empty
+    // pattern is given as {}.
+    let match = this.util.Jsonic(msg.match) || {}
 
     let spec = derive_router.find(match, true)
 

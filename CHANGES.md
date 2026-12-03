@@ -13,7 +13,11 @@ First entry of this change log. Earlier versions are on npm and in the git histo
 * The `seneca-promisify` peer dependency is removed. Seneca 4 has it built in;
   do not call `use('promisify')` (D4).
 * Node.js 24 or later (`engines.node` `>=24`).
-* The plugin code and options are unchanged.
+* The plugin options are unchanged. One code change: `sys:entity,derive:add`
+  without a `match` registers its derive under the empty pattern `{}`, so it
+  applies to every entity, as on Seneca 3. The router of Seneca 4 (patrun 8)
+  takes only a map as a pattern, and the call threw. A second derive added
+  without a match is merged with the first, as derives with the same match are.
 * `package.json` lists the shipped `files`, names the `types`, and points
   `repository`, `bugs` and `homepage` at `senecajs/seneca-entity-util`.
 * Tests load `@seneca/entity` by full name and run with `@hapi/lab` 25 on
