@@ -20,9 +20,14 @@ First entry of this change log. Earlier versions are on npm and in the git histo
   without a match is merged with the first, as derives with the same match are.
 * `package.json` lists the shipped `files`, names the `types`, and points
   `repository`, `bugs` and `homepage` at `senecajs/seneca-entity-util`.
-* Tests load `@seneca/entity` by full name and run with `@hapi/lab` 25 on
-  Seneca 4.0.0 and `seneca-plugin-validator` 0.7.0. The test override of
+* Tests load `@seneca/entity` by full name and run on Seneca 4.0.0 and
+  `seneca-plugin-validator` 0.7.0. The test override of
   `role:entity,cmd:save` is written as `sys:entity,cmd:save`.
+* Tests run on the Node.js test runner (`node:test`) with
+  `node:assert/strict`. `@hapi/lab` and `@hapi/code` are removed from the
+  development dependencies. The 11 tests are the same, and `npm test` still
+  requires 80% line coverage. Lab's lint step is no longer part of `npm test`.
+  The repository has an `.nvmrc` that selects Node.js 24.
 * The `doc` script and the `@seneca/doc` development dependency are removed. The
   tests do not use it, and the README sections it generated are kept as they are.
   The unused `coveralls`, `lab-transform-typescript` and `.travis.yml` are removed.

@@ -1,22 +1,20 @@
 /* Copyright (c) 2019-2022 voxgig and other contributors, MIT License */
 'use strict'
 
-const Lab = require('@hapi/lab')
-const Code = require('@hapi/code')
-const lab = (exports.lab = Lab.script())
-const expect = Code.expect
+const { test } = require('node:test')
+const assert = require('node:assert/strict')
 
 const PluginValidator = require('seneca-plugin-validator')
 const Seneca = require('seneca')
 const EntityUtilPlugin = require('../')
 
-lab.test('validate', PluginValidator(EntityUtilPlugin, module))
+test('validate', PluginValidator(EntityUtilPlugin, module))
 
-lab.test('plugin-load', async () => {
+test('plugin-load', async () => {
   return await seneca_instance(null, null).ready()
 })
 
-lab.test('happy', async () => {
+test('happy', async () => {
   var si = seneca_instance(null, { rtag: { active: true } })
   // await si.ready()
   // console.log(si.list())
@@ -24,8 +22,9 @@ lab.test('happy', async () => {
   // console.log(si.find('sys:entity,cmd:save'))
 
   var foo_a = await si.entity('foo', { a: 1 }).save$()
-  expect(foo_a).contains({ a: 1 })
-  expect(foo_a.rtag.length).equal(
+  assert.partialDeepStrictEqual(foo_a, { a: 1 })
+  assert.equal(
+    foo_a.rtag.length,
     si.find_plugin('entity_util').defaults.rtag.len,
   )
 
@@ -34,13 +33,13 @@ lab.test('happy', async () => {
   var foo_b = await foo_a.save$()
   var second = foo_b.rtag
 
-  expect(first).not.equal(second)
+  assert.notEqual(first, second)
 
   // NOTE: Seneca entity updates in situ
-  expect(foo_a.rtag).equal(foo_b.rtag)
+  assert.equal(foo_a.rtag, foo_b.rtag)
 })
 
-lab.test('resolve', async () => {
+test('resolve', async () => {
   var si = seneca_instance(null, { rtag: { active: true } })
 
   var HIT = 1
@@ -72,9 +71,9 @@ lab.test('resolve', async () => {
     resolver: make_resolver(foo0.id),
   })
 
-  expect(out0.foo.a).equal(1)
-  expect(out0.bar.b).equal(1)
-  expect(out0.rtag$).equal(MISS)
+  assert.equal(out0.foo.a, 1)
+  assert.equal(out0.bar.b, 1)
+  assert.equal(out0.rtag$, MISS)
 
   var out1 = await si.post('role:cache,resolve:rtag,space:test0', {
     key: foo0.handle,
@@ -82,9 +81,9 @@ lab.test('resolve', async () => {
     resolver: make_resolver(foo0.id),
   })
 
-  expect(out1.foo.a).equal(1)
-  expect(out1.bar.b).equal(1)
-  expect(out1.rtag$).equal(HIT)
+  assert.equal(out1.foo.a, 1)
+  assert.equal(out1.bar.b, 1)
+  assert.equal(out1.rtag$, HIT)
 
   bar0.b = 2
   await bar0.save$()
@@ -96,9 +95,9 @@ lab.test('resolve', async () => {
     resolver: make_resolver(foo0.id),
   })
 
-  expect(out2.foo.a).equal(1)
-  expect(out2.bar.b).equal(2)
-  expect(out2.rtag$).equal(MISS)
+  assert.equal(out2.foo.a, 1)
+  assert.equal(out2.bar.b, 2)
+  assert.equal(out2.rtag$, MISS)
 
   var out3 = await si.post('role:cache,resolve:rtag,space:test0', {
     key: foo0.handle,
@@ -106,9 +105,9 @@ lab.test('resolve', async () => {
     resolver: make_resolver(foo0.id),
   })
 
-  expect(out3.foo.a).equal(1)
-  expect(out3.bar.b).equal(2)
-  expect(out3.rtag$).equal(HIT)
+  assert.equal(out3.foo.a, 1)
+  assert.equal(out3.bar.b, 2)
+  assert.equal(out3.rtag$, HIT)
 
   var out4 = await si.post('role:cache,resolve:rtag,space:test0', {
     key: foo0.handle,
@@ -116,9 +115,9 @@ lab.test('resolve', async () => {
     resolver: make_resolver(foo0.id),
   })
 
-  expect(out4.foo.a).equal(1)
-  expect(out4.bar.b).equal(2)
-  expect(out4.rtag$).equal(HIT)
+  assert.equal(out4.foo.a, 1)
+  assert.equal(out4.bar.b, 2)
+  assert.equal(out4.rtag$, HIT)
 
   foo0.test_no_cache = true
   await foo0.save$() // kicks util
@@ -129,9 +128,9 @@ lab.test('resolve', async () => {
     resolver: make_resolver(foo0.id),
   })
 
-  expect(out5.foo.a).equal(1)
-  expect(out5.bar.b).equal(2)
-  expect(out5.rtag$).equal(MISS)
+  assert.equal(out5.foo.a, 1)
+  assert.equal(out5.bar.b, 2)
+  assert.equal(out5.rtag$, MISS)
 
   // Still a MISS as we turned off caching with rtag_cache$:false
   var out6 = await si.post('role:cache,resolve:rtag,space:test0', {
@@ -140,19 +139,19 @@ lab.test('resolve', async () => {
     resolver: make_resolver(foo0.id),
   })
 
-  expect(out6.foo.a).equal(1)
-  expect(out6.bar.b).equal(2)
-  expect(out6.rtag$).equal(MISS)
+  assert.equal(out6.foo.a, 1)
+  assert.equal(out6.bar.b, 2)
+  assert.equal(out6.rtag$, MISS)
 
   var stats = await si.post('role:cache,stats:rtag')
-  expect(stats).equal({
+  assert.deepEqual(stats, {
     hit: 3,
     miss: 4,
     space: { test0: { hit: 3, miss: 4 } },
   })
 })
 
-lab.test('resolve-entity', async () => {
+test('resolve-entity', async () => {
   var si = await seneca_instance(null, { rtag: { active: true } }).ready()
 
   var entity_util = si.export('entity-util')
@@ -180,8 +179,8 @@ lab.test('resolve-entity', async () => {
     resolver: make_resolver(foo0.id),
   })
 
-  expect(out0.b).equal(1)
-  expect(out0.rtag$).equal(MISS)
+  assert.equal(out0.b, 1)
+  assert.equal(out0.rtag$, MISS)
 
   var out1 = await si.post('role:cache,resolve:rtag,space:test0', {
     key: foo0.handle,
@@ -189,8 +188,8 @@ lab.test('resolve-entity', async () => {
     resolver: make_resolver(foo0.id),
   })
 
-  expect(out1.b).equal(1)
-  expect(out1.rtag$).equal(HIT)
+  assert.equal(out1.b, 1)
+  assert.equal(out1.rtag$, HIT)
 
   bar0.b = 2
   await bar0.save$()
@@ -202,8 +201,8 @@ lab.test('resolve-entity', async () => {
     resolver: make_resolver(foo0.id),
   })
 
-  expect(out2.b).equal(2)
-  expect(out2.rtag$).equal(MISS)
+  assert.equal(out2.b, 2)
+  assert.equal(out2.rtag$, MISS)
 
   var out3 = await si.post('role:cache,resolve:rtag,space:test0', {
     key: foo0.handle,
@@ -211,8 +210,8 @@ lab.test('resolve-entity', async () => {
     resolver: make_resolver(foo0.id),
   })
 
-  expect(out3.b).equal(2)
-  expect(out3.rtag$).equal(HIT)
+  assert.equal(out3.b, 2)
+  assert.equal(out3.rtag$, HIT)
 
   var out4 = await si.post('role:cache,resolve:rtag,space:test0', {
     key: foo0.handle,
@@ -220,26 +219,26 @@ lab.test('resolve-entity', async () => {
     resolver: make_resolver(foo0.id),
   })
 
-  expect(out4.b).equal(2)
-  expect(out4.rtag$).equal(HIT)
+  assert.equal(out4.b, 2)
+  assert.equal(out4.rtag$, HIT)
 
   var stats = await si.post('role:cache,stats:rtag')
-  expect(stats).equal({
+  assert.deepEqual(stats, {
     hit: 3,
     miss: 2,
     space: { test0: { hit: 3, miss: 2 } },
   })
 })
 
-lab.test('when', async () => {
+test('when', async () => {
   var si = seneca_instance(null, { when: { active: true } })
 
   var a1 = await si.entity('zed/foo').data$({ a: 1 }).save$()
 
   var a1_c = a1.t_c
-  expect(a1.t_c).about(Date.now(), 200)
-  expect(a1.t_m).about(Date.now(), 200)
-  expect(a1.t_c).equal(a1.t_m)
+  about(a1.t_c, Date.now(), 200)
+  about(a1.t_m, Date.now(), 200)
+  assert.equal(a1.t_c, a1.t_m)
 
   await new Promise((r) => {
     setTimeout(r, 1000)
@@ -247,20 +246,20 @@ lab.test('when', async () => {
   a1.x = 1
 
   await a1.save$()
-  expect(a1.t_c).equal(a1_c)
-  expect(a1.t_m).about(Date.now(), 200)
+  assert.equal(a1.t_c, a1_c)
+  about(a1.t_m, Date.now(), 200)
 
   let dh = +new Date().toISOString().replace(/[^\d]/g, '').replace(/\d$/, '')
   const s1 = seneca_instance(null, { when: { active: true, human: 'yes' } })
   const b1 = await s1.entity('bar').data$({ b: 1 }).save$()
   // console.log(dh)
-  expect(b1.t_ch).about(dh, 200)
-  expect(b1.t_mh).about(dh, 200)
-  expect('' + b1.t_ch).length(16)
-  expect('' + b1.t_mh).length(16)
+  about(b1.t_ch, dh, 200)
+  about(b1.t_mh, dh, 200)
+  assert.equal(('' + b1.t_ch).length, 16)
+  assert.equal(('' + b1.t_mh).length, 16)
 })
 
-lab.test('duration', async () => {
+test('duration', async () => {
   const si = await Seneca({ legacy: false })
     .test()
     .use('@seneca/entity')
@@ -284,26 +283,35 @@ lab.test('duration', async () => {
   // console.log(si.find('role:entity,cmd:save'))
 
   var out = await si.entity('zed/foo').load$('not-a-foo')
-  expect(out).not.exists()
+  assert.equal(out, null)
 
   return new Promise((s, f) => {
     si.entity('zed/foo')
       .data$({ a: 1 })
       .save$(function (err, a1, meta) {
         if (err) return f(err)
-        expect(a1.d$).about(500, 100)
-        expect(meta.custom.entity_util.duration[meta.id]).about(500, 100)
+        // Seneca can swallow an error thrown in a callback, so pass it on.
+        try {
+          about(a1.d$, 500, 100)
+          about(meta.custom.entity_util.duration[meta.id], 500, 100)
+        } catch (e) {
+          return f(e)
+        }
 
         a1.list$(function (err, list) {
           if (err) return f(err)
-          expect(list.d$).about(0, 100)
+          try {
+            about(list.d$, 0, 100)
+          } catch (e) {
+            return f(e)
+          }
           s()
         })
       })
   })
 })
 
-lab.test('archive', async () => {
+test('archive', async () => {
   var si = seneca_instance(null, {
     archive: { active: true, custom_props: ['qaz'] },
   })
@@ -314,35 +322,35 @@ lab.test('archive', async () => {
   var a2 = await si.entity('zed/foo').data$({ a: 2 }).save$()
 
   let list = await si.entity('zed/foo').list$()
-  expect(list.length).equal(2)
+  assert.equal(list.length, 2)
   // console.log(list)
 
   await a1.remove$()
   list = await a1.list$()
-  expect(list[0].a).equal(2)
+  assert.equal(list[0].a, 2)
 
   try {
     await a2.remove$({ a: 2 })
   } catch (e) {
-    expect(e.code).equal('archive-requires-id')
+    assert.equal(e.code, 'archive-requires-id')
   }
 
   var a1r = await si.entity('sys/archive').load$({ ent_id: a1.id })
 
-  expect(a1r).includes({
+  assert.partialDeepStrictEqual(a1r, {
     ent_id: a1.id,
-    qaz: { w: 1 },
     entity: '-/zed/foo',
     base: 'zed',
     name: 'foo',
   })
+  assert.deepEqual(a1r.qaz, { w: 1 })
 
-  expect(a1r.data).includes({ a: 1 })
-  expect(a1r.zone).not.exists()
-  expect(a1r.when).about(Date.now(), 200)
+  assert.partialDeepStrictEqual(a1r.data, { a: 1 })
+  assert.equal(a1r.zone, undefined)
+  about(a1r.when, Date.now(), 200)
 })
 
-lab.test('duplicate-rtag', async () => {
+test('duplicate-rtag', async () => {
   var si = await seneca_instance(null, { rtag: { active: true } }).ready()
 
   function make_resolver(foo_id) {
@@ -376,7 +384,7 @@ lab.test('duplicate-rtag', async () => {
   await si.ready()
 })
 
-lab.test('derive', async () => {
+test('derive', async () => {
   var si = seneca_instance(null, { derive: { active: true } })
 
   var derive_spec = {
@@ -395,16 +403,17 @@ lab.test('derive', async () => {
   await si.post('sys:entity,derive:add', derive_spec)
 
   let derive_router = si.export('entity-util').derive
-  expect(derive_router.toString()).equal(
+  assert.equal(
+    derive_router.toString(),
     'base=core, name=foo -> <[object Object]>',
   )
 
   let out = await si.post('sys:entity,derive:list,match:{base:core}')
-  expect(out[0].match).equal({ base: 'core', name: 'foo' })
+  assert.deepEqual(out[0].match, { base: 'core', name: 'foo' })
 
   let foo_a = await si.entity('core/foo', { id$: 'f01', a: 1, b: 'b' }).save$()
   //console.log('foo_a', foo_a)
-  expect(foo_a.data$(false)).equal({
+  assert.deepEqual(foo_a.data$(false), {
     a: 1,
     b: 'b',
     c: '1~b',
@@ -427,7 +436,7 @@ lab.test('derive', async () => {
   let foo_b = await si.entity('core/foo', { id$: 'f02', a: 2, b: 'b2' }).save$()
 
   //console.log('foo_b', foo_b)
-  expect(foo_b.data$(false)).equal({
+  assert.deepEqual(foo_b.data$(false), {
     a: 2,
     b: 'b2',
     c: '2~b2',
@@ -436,7 +445,7 @@ lab.test('derive', async () => {
   })
 
   let bar_a = await si.entity('core/bar', { id$: 'b01', a: 1, b: 'b' }).save$()
-  expect(bar_a.data$(false)).equal({
+  assert.deepEqual(bar_a.data$(false), {
     a: 1,
     b: 'b',
     id: 'b01',
@@ -450,14 +459,14 @@ lab.test('derive', async () => {
   let foo_a1 = await si1
     .entity('core/foo', { id$: 'f02', a: 1, b: 'b' })
     .save$()
-  expect(foo_a1.data$(false)).equal({
+  assert.deepEqual(foo_a1.data$(false), {
     a: 1,
     b: 'b',
     id: 'f02',
   })
 })
 
-lab.test('derive-no-match', async () => {
+test('derive-no-match', async () => {
   var si = seneca_instance(null, { derive: { active: true } })
 
   // without a match the derive applies to every entity
@@ -466,11 +475,20 @@ lab.test('derive-no-match', async () => {
   })
 
   let foo = await si.entity('core/foo', { id$: 'f03', a: 1, b: 'b' }).save$()
-  expect(foo.data$(false)).equal({ a: 1, b: 'b', c: '1~b', id: 'f03' })
+  assert.deepEqual(foo.data$(false), { a: 1, b: 'b', c: '1~b', id: 'f03' })
 
   let bar = await si.entity('core/bar', { id$: 'b03', a: 2, b: 'c' }).save$()
-  expect(bar.data$(false)).equal({ a: 2, b: 'c', c: '2~c', id: 'b03' })
+  assert.deepEqual(bar.data$(false), { a: 2, b: 'c', c: '2~c', id: 'b03' })
 })
+
+// The value is a number within delta of expected (as @hapi/code about).
+function about(actual, expected, delta) {
+  assert.equal(typeof actual, 'number')
+  assert.ok(
+    Math.abs(actual - expected) <= delta,
+    actual + ' is not about ' + expected + ' \u00b1' + delta,
+  )
+}
 
 function seneca_instance(config, plugin_options) {
   return (

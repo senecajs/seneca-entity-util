@@ -65,3 +65,6 @@ typings/
 coverage.html
 yarn.lock
 package-lock.json
+
+# Coverage report of npm run coverage.
+test/lcov.info
