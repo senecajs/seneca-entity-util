@@ -131,5 +131,23 @@ No description provided.
 <!--END:action-desc-->
 
 
+## Running tests
+
+The tests run on the Node.js test runner (`node:test`) with
+`node:assert/strict`, on Node.js 24 or later (`.nvmrc` selects 24), against
+Seneca 4 and `@seneca/entity` 29 (development dependencies):
+
+```sh
+npm install
+npm run build
+npm test
+```
+
+`npm test` prints a coverage report of `entity-util.ts` and fails below 80%
+line coverage. Run the tests whose names match a pattern with
+`TEST_PATTERN='derive' npm run test-some`. `npm run coverage` also writes
+`test/lcov.info`.
+
+
 [BadgeNpm]: https://badge.fury.io/js/%40seneca%2Fentity-util.svg
 [Npm]: https://www.npmjs.com/package/@seneca/entity-util
