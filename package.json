@@ -12,9 +12,9 @@
     "prettier": "prettier --write *.js test/*.js",
     "coverage": "node --enable-source-maps --test --test-timeout=11111 --experimental-test-coverage --test-coverage-include=\"entity-util.js\" --test-coverage-include=\"entity-util.ts\" --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=test/lcov.info \"test/*.test.js\"",
     "clean": "rm -rf node_modules package-lock.json yarn.lock",
-    "repo-tag": "REPO_VERSION=`node -e \"console.log(require('./package').version)\"` && echo TAG: v$REPO_VERSION && git commit -a -m v$REPO_VERSION && git push && git tag v$REPO_VERSION && git push --tags;",
+    "repo-tag": "REPO_VERSION=`node -e \"console.log(require('./package').version)\"` && echo TAG: v$REPO_VERSION && git commit -a --allow-empty -m v$REPO_VERSION && git push && git tag v$REPO_VERSION && git push --tags;",
     "reset": "npm run clean && npm i && npm test",
-    "repo-publish": "npm run clean && npm install --registry http://registry.npmjs.org && npm run repo-publish-quick",
+    "repo-publish": "npm run clean && npm install --registry https://registry.npmjs.org && npm run repo-publish-quick",
     "repo-publish-quick": "npm run prettier && npm run build && npm test && npm run repo-tag && npm publish --registry https://registry.npmjs.org --access public"
   },
   "repository": {
