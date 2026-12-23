@@ -15,8 +15,8 @@ First entry of this change log. Earlier versions are on npm and in the git histo
 * Node.js 24 or later (`engines.node` `>=24`).
 * The plugin options are unchanged. One code change: `sys:entity,derive:add`
   without a `match` registers its derive under the empty pattern `{}`, so it
-  applies to every entity, as on Seneca 3. The router of Seneca 4 (patrun 8)
-  takes only a map as a pattern, and the call threw. A second derive added
+  applies to every entity, as on Seneca 3. The router of Seneca 4 takes
+  only a map as a pattern, and the call threw. A second derive added
   without a match is merged with the first, as derives with the same match are.
 * `package.json` lists the shipped `files`, names the `types`, and points
   `repository`, `bugs` and `homepage` at `senecajs/seneca-entity-util`.
@@ -31,3 +31,6 @@ First entry of this change log. Earlier versions are on npm and in the git histo
 * The `doc` script and the `@seneca/doc` development dependency are removed. The
   tests do not use it, and the README sections it generated are kept as they are.
   The unused `coveralls`, `lab-transform-typescript` and `.travis.yml` are removed.
+* `sys:entity,derive:list` gives each derive as `{ match, data }`, as
+  before. The router of the `derive` export is a patrun 11 router, whose
+  own `list` names the pattern `pattern`.

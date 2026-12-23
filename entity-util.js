@@ -82,10 +82,10 @@ function entity_util(options) {
     function derive_add(msg) {
         return __awaiter(this, void 0, void 0, function* () {
             // Without a match the derive applies to every entity. The router of
-            // Seneca 4 (patrun 8) takes only a map as a pattern, so the empty
-            // pattern is given as {}.
+            // Seneca 4 takes only a map as a pattern, so the empty pattern is
+            // given as {}.
             let match = this.util.Jsonic(msg.match) || {};
-            let spec = derive_router.find(match, true);
+            let spec = derive_router.get(match);
             if (null != spec) {
                 spec = this.util.deep(spec, msg.spec);
             }
@@ -97,8 +97,11 @@ function entity_util(options) {
     }
     function derive_list(msg) {
         return __awaiter(this, void 0, void 0, function* () {
-            var match = this.util.Jsonic(msg.match);
-            return derive_router.list(match);
+            let match = this.util.Jsonic(msg.match) || {};
+            // The router names the pattern of an entry `pattern`.
+            return derive_router
+                .list(match)
+                .map((entry) => ({ match: entry.pattern, data: entry.data }));
         });
     }
     function stats_rtag() {
