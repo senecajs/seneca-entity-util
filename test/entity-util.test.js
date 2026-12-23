@@ -409,7 +409,12 @@ test('derive', async () => {
   )
 
   let out = await si.post('sys:entity,derive:list,match:{base:core}')
+  assert.equal(out.length, 1)
   assert.deepEqual(out[0].match, { base: 'core', name: 'foo' })
+  assert.equal(typeof out[0].data.fields.c.build, 'function')
+
+  // without a match every derive is listed
+  assert.equal((await si.post('sys:entity,derive:list')).length, 1)
 
   let foo_a = await si.entity('core/foo', { id$: 'f01', a: 1, b: 'b' }).save$()
   //console.log('foo_a', foo_a)
